@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片轉 ASCII</title>
+<meta name="description" content="把影片變成會動的 ASCII 文字，下載成一個 HTML 檔。影片只在你的裝置上處理，不會上傳。">
+<meta property="og:title" content="影片轉 ASCII">
+<meta property="og:description" content="把影片變成會動的 ASCII 文字，下載成一個 HTML 檔。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><text x='50' y='76' font-size='80' font-family='monospace' font-weight='700' text-anchor='middle' fill='white'>@</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>影片轉 ASCII</h1>
+  <p>影片只在你的裝置上處理，不會上傳。</p>
+</header>
+<main>
+  <section id="view" aria-label="預覽">
+    <div id="stage">
+      <div id="screen" role="img" aria-label="ASCII 即時預覽"></div>
+      <iframe id="final" title="下載檔預覽" sandbox="allow-scripts" hidden></iframe>
+    </div>
+    <div id="actions">
+      <label id="pick" for="file"><span id="pick-label">選擇影片</span></label>
+      <input id="file" type="file" accept="video/*">
+      <button id="convert" type="button">轉換成 HTML</button>
+      <a id="download" hidden>下載 HTML</a>
+      <p id="hint">目前是範例動畫</p>
+    </div>
+    <progress id="progress" max="1" value="0" hidden aria-label="轉換進度"></progress>
+    <p id="status" role="status"></p>
+  </section>
+
+  <form id="settings">
+    <fieldset>
+      <legend>片段</legend>
+      <label class="row" for="start">開始 <output id="v-start" for="start"></output></label>
+      <input id="start" name="start" type="range" min="0" max="10" step="0.1" value="0">
+      <label class="row" for="length">長度（最多 30 秒）<output id="v-length" for="length"></output></label>
+      <input id="length" name="length" type="range" min="0.5" max="30" step="0.1" value="10">
+    </fieldset>
+    <fieldset>
+      <legend>畫面</legend>
+      <label class="row" for="cols">精細度 <output id="v-cols" for="cols"></output></label>
+      <input id="cols" name="cols" type="range" min="40" max="200" step="10" value="100">
+      <label class="row" for="contrast">對比 <output id="v-contrast" for="contrast"></output></label>
+      <input id="contrast" name="contrast" type="range" min="0.5" max="2" step="0.05" value="1.1">
+      <label class="row" for="brightness">亮度 <output id="v-brightness" for="brightness"></output></label>
+      <input id="brightness" name="brightness" type="range" min="-0.4" max="0.4" step="0.02" value="0">
+      <label class="row" for="fps">每秒格數
+        <select id="fps" name="fps"><option>8</option><option>10</option><option selected>12</option><option>15</option><option>24</option></select>
+      </label>
+      <label class="row" for="edges">用線條描出輪廓 <input id="edges" name="edges" type="checkbox" checked></label>
+    </fieldset>
+    <fieldset>
+      <legend>文字</legend>
+      <div class="seg" role="radiogroup" aria-label="顏色">
+        <label><input type="radio" id="c-full" name="color" value="full" checked><span>彩色</span></label>
+        <label><input type="radio" id="c-mono" name="color" value="mono"><span>黑白</span></label>
+        <label><input type="radio" id="c-tint" name="color" value="tint"><span>單色</span></label>
+      </div>
+      <label class="row" id="f-ink" for="ink" hidden>文字顏色 <input id="ink" name="ink" type="color" value="#5dff9b"></label>
+      <div class="seg" role="radiogroup" aria-label="背景">
+        <label><input type="radio" id="b-dark" name="bg" value="dark" checked><span>黑底</span></label>
+        <label><input type="radio" id="b-light" name="bg" value="light"><span>白底</span></label>
+      </div>
+      <label class="row" for="charset">字元
+        <select id="charset" name="charset">
+          <option value="standard">標準 .:-=+*#%@</option>
+          <option value="detailed">細緻（70 種）</option>
+          <option value="simple">簡約 .oO@</option>
+          <option value="digits">數字</option>
+          <option value="custom">自訂</option>
+        </select>
+      </label>
+      <label id="f-custom" for="custom" hidden>自訂字元（由暗到亮，只能用英數與符號）
+        <input id="custom" name="custom" type="text" value=" .-+LOVE@" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+    </fieldset>
+  </form>
+</main>
+<video id="video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
